@@ -1,1637 +1,391 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Golfclub Varus – 18-Loch Platzguide &amp; Wintergrüns</title>
-  <style>
-    :root {
-      --bg: #0b131e;
-      --surface: #132030;
-      --surface-2: #1b2c40;
-      --surface-hover: #233852;
-      --border: rgba(148, 163, 184, 0.2);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --green: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.15);
-      --winter: #38bdf8;
-      --winter-soft: rgba(56, 189, 248, 0.15);
-      --gold: #facc15;
-      --radius: 16px;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(34, 197, 94, 0.12), transparent 38%),
-        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.10), transparent 40%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-      padding-bottom: 48px;
-    }
-
-    header {
-      background: rgba(11, 19, 30, 0.88);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(14px);
-    }
-
-    .header-inner {
-      max-width: 1220px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-    }
-
-    .brand-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      color: #052e16;
-      font-weight: 900;
-      display: grid;
-      place-items: center;
-      font-size: 1.1rem;
-      box-shadow: 0 6px 16px rgba(34, 197, 94, 0.28);
-      flex-shrink: 0;
-    }
-
-    .brand h1 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-
-    .brand p {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .mode-switch {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px;
-      gap: 4px;
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .mode-btn.active-summer {
-      background: var(--green);
-      color: #052e16;
-      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
-    }
-
-    .mode-btn.active-winter {
-      background: var(--winter);
-      color: #082f49;
-      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
-    }
-
-    main {
-      max-width: 1220px;
-      margin: 22px auto 0;
-      padding: 0 16px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .section-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .section-title {
-      font-size: 1.12rem;
-      font-weight: 700;
-    }
-
-    .section-sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .map-selector {
-      display: inline-flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .backup-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .chip-btn {
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .chip-btn:hover {
-      color: var(--text);
-      background: var(--surface-hover);
-    }
-
-    .chip-btn.active {
-      background: #e2e8f0;
-      color: #0f172a;
-      border-color: #e2e8f0;
-    }
-
-    /* Interactive Zoom/Pan Stage */
-    .viewer-wrapper {
-      position: relative;
-      background: #070c14;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      user-select: none;
-    }
-
-    .viewer-stage {
-      width: 100%;
-      height: 550px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: grab;
-      overflow: hidden;
-      position: relative;
-      touch-action: none;
-    }
-
-    .viewer-stage:active {
-      cursor: grabbing;
-    }
-
-    @media (max-width: 640px) {
-      .viewer-stage {
-        height: 440px;
-      }
-    }
-
-    .zoom-content {
-      position: relative;
-      transform-origin: center center;
-      will-change: transform;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      max-width: 100%;
-      max-height: 100%;
-    }
-
-    .zoom-content img,
-    .zoom-content svg {
-      display: block;
-      max-width: 100%;
-      max-height: 550px;
-      width: auto;
-      height: auto;
-      pointer-events: none;
-      border-radius: 8px;
-    }
-
-    @media (max-width: 640px) {
-      .zoom-content img,
-      .zoom-content svg {
-        max-height: 440px;
-      }
-    }
-
-    .zoom-toolbar {
-      position: absolute;
-      bottom: 12px;
-      right: 12px;
-      display: flex;
-      gap: 6px;
-      background: rgba(11, 19, 30, 0.92);
-      border: 1px solid var(--border);
-      padding: 6px;
-      border-radius: 12px;
-      z-index: 15;
-      backdrop-filter: blur(8px);
-    }
-
-    .zoom-toolbar button {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      min-width: 36px;
-      height: 36px;
-      padding: 0 11px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-
-    .zoom-toolbar button:hover {
-      background: var(--surface-hover);
-    }
-
-    .zoom-level-badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      background: rgba(11, 19, 30, 0.9);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 999px;
-      z-index: 15;
-    }
-
-    /* Overview Map Hotspots */
-    .map-pin {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: rgba(11, 19, 30, 0.94);
-      border: 2px solid var(--green);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-      transition: transform 0.15s ease, background 0.15s ease;
-      z-index: 10;
-    }
-
-    .map-pin.winter-mode {
-      border-color: var(--winter);
-      color: var(--winter);
-    }
-
-    .map-pin:hover {
-      transform: translate(-50%, -50%) scale(1.25);
-      background: var(--green);
-      color: #052e16;
-    }
-
-    .map-pin.winter-mode:hover {
-      background: var(--winter);
-      color: #082f49;
-    }
-
-    /* Winter Green Highlight Marker */
-    .winter-marker {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 12;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .winter-reticle {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 3px solid #00f0ff;
-      background: rgba(0, 240, 255, 0.25);
-      box-shadow: 0 0 0 3px rgba(11, 19, 30, 0.9), 0 0 18px #00f0ff;
-      position: relative;
-      animation: pulseRing 2s infinite;
-    }
-
-    .winter-reticle::before,
-    .winter-reticle::after {
-      content: "";
-      position: absolute;
-      background: var(--gold);
-    }
-
-    .winter-reticle::before {
-      width: 14px;
-      height: 2px;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .winter-reticle::after {
-      width: 2px;
-      height: 14px;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .winter-tag {
-      margin-top: 4px;
-      background: rgba(8, 47, 73, 0.96);
-      border: 1px solid var(--winter);
-      color: #e0f2fe;
-      font-size: 0.66rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
-    }
-
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 2px rgba(11, 19, 30, 0.9), 0 0 0 0 rgba(56, 189, 248, 0.8); }
-      70% { box-shadow: 0 0 0 2px rgba(11, 19, 30, 0.9), 0 0 0 13px rgba(56, 189, 248, 0); }
-      100% { box-shadow: 0 0 0 2px rgba(11, 19, 30, 0.9), 0 0 0 0 rgba(56, 189, 248, 0); }
-    }
-
-    /* Hole Grid */
-    .hole-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 11px;
-    }
-
-    .hole-tile {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px;
-      text-align: left;
-      color: var(--text);
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .hole-tile:hover {
-      transform: translateY(-2px);
-      background: var(--surface-hover);
-      border-color: var(--green);
-    }
-
-    .hole-tile.winter:hover {
-      border-color: var(--winter);
-    }
-
-    .hole-tile-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .hole-num {
-      font-weight: 800;
-      font-size: 1rem;
-    }
-
-    .hole-par {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--green-soft);
-      color: var(--green);
-    }
-
-    .hole-tile.winter .hole-par {
-      background: var(--winter-soft);
-      color: var(--winter);
-    }
-
-    .hole-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .hole-winter-badge {
-      font-size: 0.76rem;
-      color: var(--gold);
-      font-weight: 600;
-    }
-
-    /* Detail View */
-    .detail-nav {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.15s ease;
-    }
-
-    .btn:hover {
-      background: var(--surface-hover);
-    }
-
-    .detail-layout {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 18px;
-    }
-
-    @media (max-width: 880px) {
-      .detail-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-
-    .stat-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .stat-label {
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .stat-val {
-      font-size: 1.1rem;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
-    .tee-pill-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .tee-pill {
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-      font-weight: 700;
-      border: 1px solid var(--border);
-    }
-
-    .tee-white { background: #f8fafc; color: #0f172a; }
-    .tee-yellow { background: #facc15; color: #0f172a; }
-    .tee-red { background: #dc2626; color: #ffffff; }
-
-    .info-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .info-list li {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-    }
-
-    .winter-editor {
-      background: var(--winter-soft);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 14px;
-    }
-
-    .winter-editor h3 {
-      color: var(--winter);
-      font-size: 0.98rem;
-      margin-bottom: 8px;
-    }
-
-    .form-row {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .form-row label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .form-row input,
-    .form-row textarea {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-      color: var(--text);
-      font-size: 0.92rem;
-      font-family: inherit;
-    }
-
-    .form-row input:focus,
-    .form-row textarea:focus {
-      outline: none;
-      border-color: var(--winter);
-    }
-
-    .quick-strip {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
-    }
-
-    .strip-btn {
-      min-width: 38px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .strip-btn.active {
-      background: var(--green);
-      color: #052e16;
-      border-color: var(--green);
-    }
-
-    .strip-btn.active.winter {
-      background: var(--winter);
-      color: #082f49;
-      border-color: var(--winter);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Golfclub Varus – Platzguide</title>
+<meta name="theme-color" content="#0b131e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Varus"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#0b131e;--s1:#132030;--s2:#1b2c40;--s3:#233852;--bd:rgba(148,163,184,.22);--tx:#f8fafc;--mu:#94a3b8;--gr:#22c55e;--wi:#38bdf8;--go:#facc15;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at 10% 0,rgba(34,197,94,.13),transparent 40%),radial-gradient(circle at 90% 6%,rgba(56,189,248,.1),transparent 42%),var(--bg);color:var(--tx);line-height:1.5;min-height:100dvh;padding-bottom:40px}
+body.w{--acc:var(--wi);--accsoft:rgba(56,189,248,.15);--onacc:#082f49}
+body:not(.w){--acc:var(--gr);--accsoft:rgba(34,197,94,.15);--onacc:#052e16}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(11,19,30,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);padding:10px 14px}
+.hi{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:10px;align-items:center;cursor:pointer}
+.badge{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:900;background:var(--acc);color:var(--onacc);transition:.3s}
+.brand h1{font-size:1.05rem}.brand p{font-size:.76rem;color:var(--mu)}
+.sw{display:inline-flex;background:var(--s1);border:1px solid var(--bd);border-radius:999px;padding:4px;gap:4px}
+.sw button{border:0;background:0;color:var(--mu);padding:11px 14px;border-radius:999px;font-weight:700;font-size:.85rem;cursor:pointer}
+.sw button.on{background:var(--acc);color:var(--onacc)}
+main{max-width:1200px;margin:18px auto 0;padding:0 14px}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:16px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+h2{font-size:1.05rem}h3{font-size:.95rem;margin:14px 0 8px}
+.sub{font-size:.82rem;color:var(--mu)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn,.chip{background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px 13px;min-height:44px;font-weight:600;font-size:.84rem;cursor:pointer}
+.chip{border-radius:999px;color:var(--mu)}
+.btn:hover,.chip:hover{background:var(--s3)}
+.chip.on,.btn.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.btn.danger{color:#fca5a5}
+.vw{position:relative;background:#070c14;border:1px solid var(--bd);border-radius:14px;overflow:hidden;user-select:none}
+.st{height:56dvh;min-height:320px;max-height:680px;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:grab}
+.st.pl{cursor:crosshair;outline:2px dashed var(--go);outline-offset:-4px}
+.zc{position:relative;display:inline-block;line-height:0;transform-origin:center;will-change:transform}
+.zc img{display:block;max-width:100%;max-height:56dvh;-webkit-touch-callout:none;width:auto;height:auto;pointer-events:none;border-radius:6px}
+.layer{position:absolute;inset:0;pointer-events:none}
+.zb{position:absolute;top:10px;left:10px;background:rgba(11,19,30,.9);border:1px solid var(--bd);border-radius:999px;font-size:.75rem;font-weight:700;padding:4px 10px;z-index:5}
+.tb{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;background:rgba(11,19,30,.9);border:1px solid var(--bd);padding:6px;border-radius:12px;z-index:5}
+.tb button{min-width:44px;height:44px;background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;font-weight:800;cursor:pointer;padding:0 9px}
+.xh{position:absolute;width:34px;height:34px;transform:translate(-50%,-50%);border:3px solid #00f0ff;border-radius:50%;background:rgba(0,240,255,.18);animation:bl 1s infinite}
+.xh::before,.xh::after{content:"";position:absolute;background:var(--go);left:50%;top:50%;transform:translate(-50%,-50%)}
+.xh::before{width:56px;height:2px}.xh::after{width:2px;height:56px}
+.xh b{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;font-size:.68rem;line-height:1.3;background:rgba(8,47,73,.95);border:1px solid var(--wi);color:#e0f2fe;padding:2px 8px;border-radius:999px}
+@keyframes bl{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,240,255,.8),0 0 14px #00f0ff}50%{opacity:.35;box-shadow:0 0 0 14px rgba(0,240,255,0),0 0 4px #00f0ff}}
+.pt{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%);border-radius:50%;background:var(--go);color:#1c1917;border:2px solid #fff;font-size:.72rem;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.7)}
+.pt i{position:absolute;left:100%;margin-left:4px;font-style:normal;background:rgba(11,19,30,.92);color:var(--tx);border-radius:6px;padding:1px 6px;font-size:.65rem;font-weight:700;white-space:nowrap;line-height:1.3}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tile{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:12px;color:var(--tx);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:5px;transition:.15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--acc);background:var(--s3)}
+.tt{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.par{font-size:.74rem;padding:2px 8px;border-radius:999px;background:var(--accsoft);color:var(--acc)}
+.meta{font-size:.78rem;color:var(--mu)}.gold{font-size:.76rem;color:var(--go);font-weight:600}
+.lay{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+@media(max-width:880px){.lay{grid-template-columns:1fr}.st{height:52dvh}.zc img{max-height:52dvh}}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.strip button{min-width:44px;height:44px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-weight:700;cursor:pointer;flex-shrink:0}
+.strip button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.sb{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:9px;text-align:center}
+.sb small{display:block;font-size:.7rem;color:var(--mu);text-transform:uppercase;letter-spacing:.4px}.sb b{font-size:1.1rem}
+.tees{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tees div{border-radius:10px;padding:9px;text-align:center;font-weight:800}.tees small{display:block;font-size:.68rem;opacity:.75}
+ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+li{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;font-size:.87rem;display:flex;gap:8px;align-items:center;justify-content:space-between}
+li span{flex:1}
+.ed{background:var(--accsoft);border:1px solid var(--acc);border-radius:12px;padding:12px;margin-top:12px}
+label{display:block;font-size:.8rem;color:var(--mu);font-weight:600;margin:8px 0 4px}
+input[type=text],input[type=number],textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px 11px;color:var(--tx);font:inherit;font-size:16px}
+input:focus,textarea:focus{outline:0;border-color:var(--acc)}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
+.ph div{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--bd)}
+.ph img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.ph button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:flex;align-items:center;justify-content:center;padding:14px}
+#lb img{max-width:100%;max-height:100%;border-radius:10px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--s3);border:1px solid var(--bd);padding:10px 16px;border-radius:999px;font-size:.85rem;z-index:120;opacity:0;pointer-events:none;transition:.3s}
+#toast.on{opacity:1}
+.hidden{display:none!important}
+.pin{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);border-radius:50%;background:var(--acc);color:var(--onacc);border:2px solid #fff;font-size:.72rem;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.7)}
+#fs{position:fixed;inset:0;z-index:100;background:#000}
+#fs .vw{position:absolute;inset:0;border-radius:0;border:0}
+#fs .st{height:100%;max-height:none}
+#fs .zc img{max-height:100dvh;max-width:100vw;border-radius:0}
+#fs .tb{bottom:max(10px,env(safe-area-inset-bottom))}#fs .zb{top:max(10px,env(safe-area-inset-top))}
+#play{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.big{font-size:clamp(4rem,22vw,9rem);font-weight:900;line-height:1;color:var(--acc)}
+.pd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:560px}
+.pd div{border-radius:16px;padding:16px 6px;text-align:center;font-size:clamp(2rem,10vw,3.5rem);font-weight:900}
+body.light header,body.light .zb,body.light .tb{background:rgba(255,255,255,.92)}
+body.light .pt i{background:rgba(255,255,255,.95)}
+@media(max-width:600px){.brand p{display:none}.sw{width:100%}.sw button{flex:1}main{padding:0 12px}.card{padding:14px}}
+#ss{position:fixed;inset:0;z-index:105;background:#000;display:flex;align-items:center;justify-content:center}
+#ss img{max-width:100vw;max-height:100dvh;object-fit:contain}
+#ss .c{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
+#ss .c button{min-width:48px;height:48px;border-radius:999px;border:1px solid var(--bd);background:rgba(11,19,30,.85);color:#fff;font-size:1.1rem;cursor:pointer}
+#ss .n{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;color:#fff;background:rgba(11,19,30,.85);border-radius:999px;padding:4px 12px;font-size:.8rem}
+</style>
 </head>
 <body>
-
-<header>
-  <div class="header-inner">
-    <div class="brand" onclick="showHome()">
-      <div class="brand-badge">GV</div>
-      <div>
-        <h1>Golfclub Varus – 18-Loch Platzguide</h1>
-        <p>Ostercappeln-Venne · Spielbahnen &amp; Wintergrüns</p>
-      </div>
-    </div>
-
-    <div class="mode-switch" role="tablist" aria-label="Ansichtsmodus">
-      <button id="btnModeSummer" type="button" class="mode-btn active-summer" onclick="setMode('summer')">Spielbahnen (1–18)</button>
-      <button id="btnModeWinter" type="button" class="mode-btn" onclick="setMode('winter')">Wintergrüns (1–18)</button>
-    </div>
-  </div>
-</header>
+<header><div class="hi">
+  <div class="brand" onclick="home()"><div class="badge">GV</div><div><h1>Golfclub Varus</h1><p>Platzguide · 18 Loch · Ostercappeln-Venne</p></div></div>
+  <div class="row"><button class="btn" onclick="play(0)" title="Platzmodus">⛳</button><button class="btn" onclick="score()" title="Scorekarte">📝</button><button class="btn" onclick="theme()" title="Hell/Dunkel">◐</button></div>
+  <div class="sw"><button id="bS" class="on" onclick="mode('summer')">☀ Sommergrüns</button><button id="bW" onclick="mode('winter')">❄ Wintergrüns</button></div>
+</div></header>
 
 <main>
-  <!-- STARTSEITE -->
-  <section id="homeView">
-    <div class="card">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title" id="overviewTitle">Gesamtübersicht – Platzkarte (Bahnen 1–18)</h2>
-          <p class="section-sub">Beide Gesamtübersichten sind sofort integriert – wählen, vergrößern oder direkt auf eine Bahn klicken.</p>
-        </div>
-        <div class="map-selector">
-          <button id="btnMapSchema" type="button" class="chip-btn active" onclick="selectOverviewMap('schema')">Platzkarte (Bahnen 1–18)</button>
-          <button id="btnMapAerial" type="button" class="chip-btn" onclick="selectOverviewMap('aerial')">Gelände / Luftbild</button>
-          <label id="pinToggleLabel" style="font-size:0.83rem; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer; padding-left:4px;">
-            <input type="checkbox" id="toggleMapPins" checked onchange="renderOverviewPins()" />
-            Pins
-          </label>
-        </div>
-      </div>
+<section id="vHome">
+  <div class="card">
+    <div class="hd"><div><h2 id="ovT">Gesamtübersicht</h2><p class="sub">Zoomen mit Mausrad oder Fingern, verschieben per Ziehen.</p></div>
+    <div class="row"><button id="mK" class="chip on" onclick="ov('karte')">Platzkarte</button><button id="mL" class="chip" onclick="ov('luft')">Gelände / Luftbild</button><button id="mP" class="chip" onclick="pe()">📍 Pins setzen</button></div></div>
+    <div class="vw"><span class="zb" id="ovZ">100 %</span>
+      <div class="st" id="ovS"><div class="zc" id="ovC"><img id="ovI" alt="Gesamtübersicht"><div class="layer" id="ovL"></div></div></div>
+      <div class="tb"><button onclick="Zo.by(.4)">+</button><button onclick="Zo.by(-.4)">−</button><button onclick="Zo.reset()">Reset</button><button onclick="fs($('ovI').src)" title="Vollbild">⛶</button></div></div>
+  </div>
+  <div class="card">
+    <div class="hd"><div><h2 id="gT">Alle Spielbahnen</h2><p class="sub" id="gS"></p></div>
+    <div class="row"><button class="btn" onclick="exp()">⬇ Daten sichern</button><button class="btn" onclick="$('imp').click()">⬆ Daten laden</button><input type="file" id="imp" accept=".json" class="hidden" onchange="imp(event)"></div></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
 
-      <div class="viewer-wrapper">
-        <span class="zoom-level-badge" id="overviewZoomBadge">100 %</span>
-        <div class="viewer-stage" id="overviewStage">
-          <div class="zoom-content" id="overviewContent">
-            <img id="overviewImg" src="" alt="Gesamtübersicht Golfclub Varus" />
-            <div id="overviewPinsLayer"></div>
-          </div>
-        </div>
-        <div class="zoom-toolbar">
-          <button type="button" onclick="overviewZoom.zoomBy(0.35)" title="Vergrößern">+</button>
-          <button type="button" onclick="overviewZoom.zoomBy(-0.35)" title="Verkleinern">−</button>
-          <button type="button" onclick="overviewZoom.reset()" title="Zurücksetzen">Reset</button>
-        </div>
-      </div>
+<section id="vHole" class="hidden">
+  <div class="hd"><button class="btn" onclick="home()">← Übersicht</button><div class="row"><button class="btn" onclick="go(-1)">◀</button><button class="btn" onclick="go(1)">▶</button></div></div>
+  <div class="strip" id="strip"></div>
+  <div class="lay">
+    <div class="card" style="margin:0">
+      <div class="hd"><div><h2 id="hT"></h2><p class="sub" id="hHint"></p></div>
+        <div class="row"><button id="tXh" class="btn hidden" onclick="plc('xh')">⌖ Fadenkreuz verschieben</button><button id="tPt" class="btn" onclick="plc('pt')">＋ Punkt setzen</button></div></div>
+      <div class="vw"><span class="zb" id="hZ">100 %</span>
+        <div class="st" id="hS"><div class="zc" id="hC"><img id="hI" alt="Spielbahn"><div class="layer" id="hL"></div></div></div>
+        <div class="tb"><button onclick="Zh.by(.4)">+</button><button onclick="Zh.by(-.4)">−</button><button onclick="Zh.reset()">Reset</button><button onclick="fs($('hI').src)" title="Vollbild">⛶</button></div></div>
     </div>
-
-    <div class="card">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title" id="gridHeading">Alle Spielbahnen einzeln auswählen (1–18)</h2>
-          <p class="section-sub" id="gridSub">Wähle eine Bahn für Detailgrafik, Zoom-Ansicht, Längen und Wegpunkte.</p>
-        </div>
-        <div id="winterBackupControls" class="backup-actions hidden">
-          <button type="button" class="btn" onclick="exportWinterData()">Wintergrün-Daten sichern (JSON)</button>
-          <button type="button" class="btn" onclick="document.getElementById('importFile').click()">Daten laden</button>
-          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importWinterData(event)" />
-        </div>
+    <div class="card" style="margin:0">
+      <div class="hd" style="margin-bottom:4px"><h2 id="dT"></h2><span class="par" id="dB"></span></div>
+      <div class="stats"><div class="sb"><small>Par</small><b id="sP"></b></div><div class="sb"><small>HCP</small><b id="sH"></b></div><div class="sb"><small>Grünlänge</small><b id="sG"></b></div></div>
+      <div class="tees"><div style="background:#f8fafc;color:#0f172a"><small>WEISS</small><span id="tW"></span></div><div style="background:#facc15;color:#0f172a"><small>GELB</small><span id="tY"></span></div><div style="background:#dc2626;color:#fff"><small>ROT</small><span id="tR"></span></div></div>
+      <div class="ed" id="edW"><h3 style="margin:0 0 4px;color:var(--wi)">❄ Wintergrün</h3>
+        <label for="wd">Entfernung Wintergrün → Grünanfang (m)</label><input type="number" id="wd" min="0" max="300" step="1" placeholder="z. B. 28" oninput="inp()">
       </div>
-
-      <div class="hole-grid" id="holeGrid"></div>
+      <label for="nt" id="ntL">Eigene Notiz</label><textarea id="nt" rows="2" placeholder="z. B. Fahnenposition, Schlägerwahl …" oninput="inp()"></textarea>
+      <h3>Bahnmerkmale</h3><ul id="feat"></ul>
+      <h3>Eigene Punkte &amp; Distanzen</h3><ul id="pts"></ul>
+      <h3>Eigene Fotos</h3>
+      <div class="row"><button class="btn" onclick="$('pf').click()">📷 Foto hinzufügen</button><button class="btn" onclick="slide()">▶ Diashow</button></div><input type="file" id="pf" accept="image/*" multiple class="hidden" onchange="addPh(this)">
+      <div class="ph" id="ph"></div>
     </div>
-  </section>
-
-  <!-- DETAILANSICHT EINZELNE BAHN -->
-  <section id="detailView" class="hidden">
-    <div class="detail-nav">
-      <button type="button" class="btn" onclick="showHome()">← Zurück zur Übersicht</button>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="btn" onclick="navigateHole(-1)">◀ Vorherige Bahn</button>
-        <button type="button" class="btn" onclick="navigateHole(1)">Nächste Bahn ▶</button>
-      </div>
-    </div>
-
-    <div class="quick-strip" id="quickStrip"></div>
-
-    <div class="detail-layout">
-      <!-- LINKE SPALTE: ZOOMBARE BAHNGRAFIK -->
-      <div class="card" style="margin-bottom:0;">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title" id="detailImgTitle">Bahn 1</h2>
-            <p class="section-sub">Mausrad, Finger-Zoom oder +/- nutzen zum Vergrößern</p>
-          </div>
-          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <div class="map-selector">
-              <button id="btnDetailImgSummer" type="button" class="chip-btn active" onclick="setDetailImgSource('summer')">Spielbahn-Bild</button>
-              <button id="btnDetailImgWinter" type="button" class="chip-btn" onclick="setDetailImgSource('winter')">Wintergrün-Bild</button>
-            </div>
-            <label id="winterHighlightControl" class="hidden" style="font-size:0.83rem; color:var(--winter); display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
-              <input type="checkbox" id="toggleWinterMarker" checked onchange="renderDetailImage()" />
-              Markierung hervorheben
-            </label>
-          </div>
-        </div>
-
-        <div class="viewer-wrapper">
-          <span class="zoom-level-badge" id="holeZoomBadge">100 %</span>
-          <div class="viewer-stage" id="holeStage">
-            <div class="zoom-content" id="holeContent">
-              <img id="holeImg" src="" alt="Spielbahn Grafik" />
-              <div id="winterMarker" class="winter-marker hidden">
-                <div class="winter-reticle"></div>
-                <span class="winter-tag" id="winterMarkerLabel">Wintergrün</span>
-              </div>
-            </div>
-          </div>
-          <div class="zoom-toolbar">
-            <button type="button" onclick="holeZoom.zoomBy(0.4)" title="Vergrößern">+</button>
-            <button type="button" onclick="holeZoom.zoomBy(-0.4)" title="Verkleinern">−</button>
-            <button type="button" onclick="holeZoom.reset()" title="Zurücksetzen">Reset</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- RECHTE SPALTE: ALLE DATEN & WINTERGRÜN-EINGABE -->
-      <div class="card" style="margin-bottom:0;">
-        <div class="section-header" style="margin-bottom:6px;">
-          <h2 class="section-title" id="detailTitle">Bahn 1</h2>
-          <span id="detailModeBadge" style="font-size:0.8rem; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--green-soft); color:var(--green);">Reguläre Spielbahn</span>
-        </div>
-        <p class="section-sub">Golfclub Varus · 18-Loch Meisterschaftsplatz</p>
-
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">Par</div>
-            <div class="stat-val" id="statPar">4</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">HCP</div>
-            <div class="stat-val" id="statHcp">9</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Grünlänge</div>
-            <div class="stat-val" id="statGreen">27 m</div>
-          </div>
-        </div>
-
-        <div class="tee-pill-row">
-          <div class="tee-pill tee-white">
-            <div style="font-size:0.72rem; opacity:0.75;">WEISS</div>
-            <div id="teeWhite">380 m</div>
-          </div>
-          <div class="tee-pill tee-yellow">
-            <div style="font-size:0.72rem; opacity:0.75;">GELB</div>
-            <div id="teeYellow">342 m</div>
-          </div>
-          <div class="tee-pill tee-red">
-            <div style="font-size:0.72rem; opacity:0.85;">ROT</div>
-            <div id="teeRed">306 m</div>
-          </div>
-        </div>
-
-        <div id="winterEditorBox" class="winter-editor hidden">
-          <h3>Wintergrün – Position &amp; Abstand zum Grünanfang</h3>
-          <p style="font-size:0.84rem; color:var(--text); margin-bottom:10px;" id="winterPositionDesc"></p>
-
-          <div class="form-row">
-            <label for="inputDistanceToGreen">Entfernung Wintergrün zum Grünanfang (in Metern)</label>
-            <input type="number" id="inputDistanceToGreen" min="0" max="250" step="1" placeholder="z. B. 28" oninput="saveCurrentWinterData()" />
-          </div>
-
-          <div class="form-row" style="margin-bottom:6px;">
-            <label for="inputWinterNote">Zusätzliche Notiz (z. B. Schlaglänge / Fahnenposition)</label>
-            <textarea id="inputWinterNote" rows="2" placeholder="Eigene Notiz zu dieser Bahn..." oninput="saveCurrentWinterData()"></textarea>
-          </div>
-          <div style="font-size:0.76rem; color:var(--muted);" id="saveStatus">Wird automatisch lokal im Browser gespeichert.</div>
-        </div>
-
-        <h3 style="font-size:0.95rem; margin-top:14px;">Wegpunkte &amp; Bahnmerkmale</h3>
-        <ul class="info-list" id="detailFeatures"></ul>
-      </div>
-    </div>
-  </section>
+  </div>
+</section>
+<section id="vScore" class="hidden"><div class="card">
+  <div class="hd"><div><h2>Scorekarte</h2><p class="sub">Brutto, zu Par und Netto-Stableford nach Spielvorgabe.</p></div><button class="btn" onclick="home()">← Übersicht</button></div>
+  <label for="sv">Spielvorgabe (ganze Zahl)</label><input type="number" id="sv" min="0" max="54" oninput="R().sv=this.value;save();scT()">
+  <div id="sc" style="margin-top:10px"></div><div class="stats" id="scT"></div>
+  <div class="row"><button class="btn on" onclick="svRound()">Runde speichern</button><button class="btn danger" onclick="clrRound()">Neue Runde</button></div>
+  <h3>Gespeicherte Runden</h3><ul id="rounds"></ul></div></section>
 </main>
+<div id="fs" class="hidden"><div class="vw"><span class="zb" id="fsZ">100 %</span><div class="st" id="fsS"><div class="zc" id="fsC"><img id="fsI" alt=""></div></div>
+  <div class="tb"><button onclick="Zf.by(.6)">+</button><button onclick="Zf.by(-.6)">−</button><button onclick="Zf.reset()">Reset</button><button onclick="fsx()">✕</button></div></div></div>
+<div id="ss" class="hidden"><span class="n" id="ssN"></span><img id="ssI" alt=""><div class="c"><button onclick="ssGo(-1)">◀</button><button id="ssP" onclick="ssTog()">⏸</button><button onclick="ssGo(1)">▶</button><button onclick="ssX()">✕</button></div></div>
+<div id="play" class="hidden"></div>
+<div id="toast"></div>
 
 <script>
-  const HOLES = [
-    {
-      num: 1, name: "Bahn 1", par: 4, hcp: 9, white: 380, yellow: 342, red: 306, greenLength: 27,
-      mapX: 54.5, mapY: 62.5, winterX: 32.0, winterY: 25.5,
-      shape: "straight-left", pond: "right-tee",
-      bunkers: [[24, 15], [32, 18], [41, 47], [51, 45]],
-      arcs: [{ label: "148 m", y: 38 }, { label: "207 / 169 / 135 m", y: 53 }],
-      winterDesc: "Auf dem Fairway mittig-rechts, direkt vor/unterhalb des rechten Grünbunkers (vor dem Grünanfang).",
-      features: ["Teich rechts auf Höhe des ersten Drittels", "Grünbogen-Markierung: 148 m", "Fairway-Distanzen: Weiß 207 m · Gelb 169 m · Rot 135 m"]
-    },
-    {
-      num: 2, name: "Bahn 2", par: 4, hcp: 7, white: 345, yellow: 338, red: 296, greenLength: 35,
-      mapX: 70.5, mapY: 41.5, winterX: 25.5, winterY: 24.0,
-      shape: "straight-left", pond: null,
-      bunkers: [[28, 14], [22, 21], [32, 41], [47, 43]],
-      arcs: [{ label: "104 m", y: 34 }, { label: "184 / 177 / 134 m", y: 48 }],
-      winterDesc: "Auf dem Fairway mittig, unmittelbar vor dem vorderen linken Grünbunker.",
-      features: ["Grünbogen-Markierung: 104 m", "Fairway-Distanzen: Weiß 184 m · Gelb 177 m · Rot 134 m"]
-    },
-    {
-      num: 3, name: "Bahn 3", par: 3, hcp: 15, white: 204, yellow: 178, red: 158, greenLength: 31,
-      mapX: 75.5, mapY: 36.5, winterX: 43.2, winterY: 25.0,
-      shape: "par3", pond: null,
-      bunkers: [[23, 28], [34, 12]],
-      arcs: [{ label: "149 / 123 / 101 m", y: 42 }],
-      winterDesc: "Rechts auf dem Vorgrün/Fairway, auf Höhe des vorderen rechten Grünrandes (rechts vom langen linken Bunker).",
-      features: ["Par 3 mit langgezogenem Grünbunker auf der linken Seite", "Zwischenmarkierungen: Weiß 149 m · Gelb 123 m · Rot 101 m"]
-    },
-    {
-      num: 4, name: "Bahn 4", par: 5, hcp: 11, white: 518, yellow: 459, red: 407, greenLength: 37,
-      mapX: 73.0, mapY: 30.5, winterX: 41.5, winterY: 11.8,
-      shape: "par5-straight", pond: null,
-      bunkers: [[45, 11], [29, 38], [26, 51], [38, 53]],
-      arcs: [{ label: "56 m", y: 16 }, { label: "173 m", y: 34 }, { label: "313/254/203 m", y: 41 }, { label: "260/201/148 m", y: 50 }, { label: "216/157/104 m", y: 59 }],
-      winterDesc: "Mittig auf dem Fairway direkt links neben dem vorderen rechten Grünbunker (innerhalb des 56-m-Bogens).",
-      features: ["Grünbogen-Markierungen: 56 m und 173 m", "3. Bogen: Weiß 313 m · Gelb 254 m · Rot 203 m", "2. Bogen: Weiß 260 m · Gelb 201 m · Rot 148 m", "1. Bogen: Weiß 216 m · Gelb 157 m · Rot 104 m"]
-    },
-    {
-      num: 5, name: "Bahn 5", par: 4, hcp: 1, white: 418, yellow: 397, red: 353, greenLength: 35,
-      mapX: 88.5, mapY: 42.5, winterX: 36.5, winterY: 17.8,
-      shape: "straight", pond: "right-mid",
-      bunkers: [[40, 12], [32, 26]],
-      arcs: [{ label: "83 m", y: 24 }, { label: "207 / 186 / 146 m", y: 50 }],
-      winterDesc: "Mittig-rechts auf dem Fairway zwischen dem linken Fairwaybunker und dem Grün (innerhalb des 83-m-Bogens).",
-      features: ["Schwerste Bahn des Platzes (HCP 1) mit großem Teich rechts", "Grünbogen-Markierung: 83 m", "Fairway-Distanzen: Weiß 207 m · Gelb 186 m · Rot 146 m"]
-    },
-    {
-      num: 6, name: "Bahn 6", par: 3, hcp: 17, white: 165, yellow: 142, red: 121, greenLength: 14,
-      mapX: 73.5, mapY: 45.0, winterX: 46.2, winterY: 41.8,
-      shape: "par3", pond: "behind-green",
-      bunkers: [[46, 37]],
-      arcs: [{ label: "143 / 120 / 98 m", y: 43 }],
-      winterDesc: "Mittig auf dem Fairway direkt vor dem vorderen Bunker, unmittelbar auf der Bogenlinie (143/120/98 m).",
-      features: ["Par 3 mit großem Teich direkt hinter dem Grün und Bunker davor", "Bogenmarkierung vor dem Bunker: Weiß 143 m · Gelb 120 m · Rot 98 m"]
-    },
-    {
-      num: 7, name: "Bahn 7", par: 5, hcp: 3, white: 556, yellow: 495, red: 436, greenLength: 40,
-      mapX: 75.5, mapY: 49.0, winterX: 24.3, winterY: 18.6,
-      shape: "dogleg-left", pond: "both-7",
-      bunkers: [[24, 13], [21, 19], [54, 41]],
-      arcs: [{ label: "66 m", y: 22 }, { label: "277/216/159 m", y: 39 }, { label: "230/169/112 m", y: 47 }],
-      winterDesc: "Mittig auf dem Fairway direkt links neben dem rechten Grünbunker (kurz hinter der 66-m-Linie).",
-      features: ["Teich am Abschlag (links), Schutzhütte am Abschlag, Teich links hinter dem Grün", "Grünbogen-Markierung: 66 m", "2. Bogen: Weiß 277 m · Gelb 216 m · Rot 159 m", "1. Bogen: Weiß 230 m · Gelb 169 m · Rot 112 m"]
-    },
-    {
-      num: 8, name: "Bahn 8", par: 4, hcp: 13, white: 312, yellow: 291, red: 254, greenLength: 26,
-      mapX: 71.0, mapY: 59.0, winterX: 34.8, winterY: 23.2,
-      shape: "straight", pond: null,
-      bunkers: [[35, 20], [27, 17], [38, 42], [47, 45]],
-      arcs: [{ label: "103 m", y: 37 }, { label: "194 / 173 / 137 m", y: 42 }],
-      winterDesc: "Mittig auf dem Fairway direkt vor dem vorderen Grünbunker (innerhalb des 103-m-Bogens).",
-      features: ["Grünbogen-Markierung: 103 m", "Fairway-Distanzen: Weiß 194 m · Gelb 173 m · Rot 137 m"]
-    },
-    {
-      num: 9, name: "Bahn 9", par: 4, hcp: 5, white: 385, yellow: 362, red: 320, greenLength: 28,
-      mapX: 72.5, mapY: 64.5, winterX: 36.6, winterY: 21.5,
-      shape: "straight", pond: "right-green",
-      bunkers: [[34, 18], [42, 19], [43, 52]],
-      arcs: [{ label: "57 m", y: 26 }, { label: "200 / 177 / 134 m", y: 55 }],
-      winterDesc: "Mittig-links auf dem Fairway zwischen den beiden vorderen Grünbunkern und dem 57-m-Bogen.",
-      features: ["Teich rechts vor/neben dem Grün, Weg Richtung Clubhaus", "Grünbogen-Markierung: 57 m", "Fairway-Distanzen: Weiß 200 m · Gelb 177 m · Rot 134 m"]
-    },
-    {
-      num: 10, name: "Bahn 10", par: 4, hcp: 10, white: 383, yellow: 340, red: 301, greenLength: 38,
-      mapX: 21.5, mapY: 70.5, winterX: 31.8, winterY: 21.5,
-      shape: "straight-left", pond: "right-tee",
-      bunkers: [[29, 14], [28, 25], [35, 45], [45, 43]],
-      arcs: [{ label: "113 m", y: 39 }, { label: "235 / 192 / 152 m", y: 48 }],
-      winterDesc: "Rechts auf dem Fairway direkt unterhalb des vorderen rechten Grünbunkers (hinter der 113-m-Linie).",
-      features: ["Teich rechts vorne nach dem Abschlag, Schutzhütte am Abschlag", "Grünbogen-Markierung: 113 m", "Fairway-Distanzen: Weiß 235 m · Gelb 192 m · Rot 152 m"]
-    },
-    {
-      num: 11, name: "Bahn 11", par: 4, hcp: 12, white: 376, yellow: 351, red: 309, greenLength: 33,
-      mapX: 14.5, mapY: 59.5, winterX: 36.2, winterY: 25.5,
-      shape: "straight", pond: null,
-      bunkers: [[25, 14], [35, 15], [42, 50], [53, 47]],
-      arcs: [{ label: "162 m", y: 46 }, { label: "199 / 174 / 133 m", y: 50 }],
-      winterDesc: "Mittig auf dem Fairway zwischen 162-m-Linie und Grünanfang.",
-      features: ["Grünbogen-Markierung: 162 m", "Fairway-Distanzen: Weiß 199 m · Gelb 174 m · Rot 133 m"]
-    },
-    {
-      num: 12, name: "Bahn 12", par: 3, hcp: 14, white: 159, yellow: 128, red: 113, greenLength: 32,
-      mapX: 28.5, mapY: 62.5, winterX: 40.3, winterY: 41.0,
-      shape: "par3", pond: "island-12",
-      bunkers: [],
-      arcs: [{ label: "116 / 85 / 69 m", y: 42 }],
-      winterDesc: "Links auf dem Vorgrün/Fairway direkt vor der linken Teichzunge (kurz hinter der 116/85/69-m-Linie).",
-      features: ["Par 3 – Teich umschließt das Grün links, hinten und rechts", "Bogenmarkierung vor dem Wasser: Weiß 116 m · Gelb 85 m · Rot 69 m"]
-    },
-    {
-      num: 13, name: "Bahn 13", par: 5, hcp: 2, white: 553, yellow: 512, red: 452, greenLength: 30,
-      mapX: 34.0, mapY: 53.5, winterX: 27.6, winterY: 12.6,
-      shape: "dogleg-left", pond: "both-13",
-      bunkers: [[32, 13], [26, 20], [53, 57]],
-      arcs: [{ label: "77 m", y: 21 }, { label: "124 m", y: 28 }, { label: "292/250/189 m", y: 53 }, { label: "218/176/115 m", y: 61 }],
-      winterDesc: "Links auf dem Fairway direkt links neben dem vorderen rechten Grünbunker (hinter der 77-m-Linie).",
-      features: ["Par 5 Dogleg mit zwei Teichen (rechts auf halber Strecke & rechts hinter dem Grün)", "Grünbogen-Markierungen: 77 m und 124 m", "2. Bogen: Weiß 292 m · Gelb 250 m · Rot 189 m", "1. Bogen: Weiß 218 m · Gelb 176 m · Rot 115 m"]
-    },
-    {
-      num: 14, name: "Bahn 14", par: 4, hcp: 4, white: 400, yellow: 386, red: 335, greenLength: 30,
-      mapX: 57.5, mapY: 23.5, winterX: 18.6, winterY: 16.8,
-      shape: "dogleg-left", pond: "tee-14",
-      bunkers: [[14, 21]],
-      arcs: [{ label: "198 / 184 / 127 m", y: 35 }],
-      winterDesc: "Links-mittig auf dem Fairway direkt rechts oberhalb des vorderen linken Grünbunkers (unmittelbar vor dem Grün).",
-      features: ["Teich am Abschlag, zwei Schutzhütten vermerkt (Abschlag & Grün)", "Fairway-Distanzen: Weiß 198 m · Gelb 184 m · Rot 127 m"]
-    },
-    {
-      num: 15, name: "Bahn 15", par: 4, hcp: 16, white: 307, yellow: 298, red: 260, greenLength: 30,
-      mapX: 60.5, mapY: 6.5, winterX: 40.8, winterY: 14.8,
-      shape: "straight-left", pond: "right-green",
-      bunkers: [[27, 13]],
-      arcs: [{ label: "68 m", y: 24 }, { label: "186 / 177 / 134 m", y: 40 }],
-      winterDesc: "Rechts-mittig auf dem Fairway direkt links neben dem großen rechten Teich (zwischen 68-m-Linie und Grün).",
-      features: ["Teich rechts direkt neben dem Grün, Bunker links am Grün", "Grünbogen-Markierung: 68 m", "Fairway-Distanzen: Weiß 186 m · Gelb 177 m · Rot 134 m"]
-    },
-    {
-      num: 16, name: "Bahn 16", par: 5, hcp: 6, white: 525, yellow: 488, red: 429, greenLength: 36,
-      mapX: 66.5, mapY: 21.0, winterX: 29.8, winterY: 14.8,
-      shape: "par5-straight", pond: "both-16",
-      bunkers: [[28, 12], [25, 22], [33, 39], [49, 44]],
-      arcs: [{ label: "95 m", y: 24 }, { label: "129 m", y: 29 }, { label: "256/219/161 m", y: 50 }, { label: "224/187/128 m", y: 54 }],
-      winterDesc: "Links auf dem Fairway direkt rechts neben dem vorderen linken Grünbunker (hinter der 95-m-Linie).",
-      features: ["Par 5 mit Teich am Abschlag und langem Teich rechts am Grün, Schutzhütte", "Grünbogen-Markierungen: 95 m und 129 m", "2. Bogen: Weiß 256 m · Gelb 219 m · Rot 161 m", "1. Bogen: Weiß 224 m · Gelb 187 m · Rot 128 m"]
-    },
-    {
-      num: 17, name: "Bahn 17", par: 3, hcp: 18, white: 193, yellow: 165, red: 148, greenLength: 30,
-      mapX: 50.5, mapY: 47.5, winterX: 43.6, winterY: 22.0,
-      shape: "par3", pond: null,
-      bunkers: [[36, 5], [26, 10], [40, 21]],
-      arcs: [{ label: "163 / 136 / 119 m", y: 24 }],
-      winterDesc: "Rechts auf dem Fairway unmittelbar rechts neben dem vorderen Grünbunker (direkt auf der 163/136/119-m-Linie).",
-      features: ["Par 3 mit mehreren Bunkern rund um das Grün", "Bogenmarkierung vor dem Grün: Weiß 163 m · Gelb 136 m · Rot 119 m"]
-    },
-    {
-      num: 18, name: "Bahn 18", par: 4, hcp: 8, white: 395, yellow: 360, red: 317, greenLength: 43,
-      mapX: 41.5, mapY: 53.5, winterX: 28.6, winterY: 18.4,
-      shape: "straight-left", pond: null,
-      bunkers: [[24, 15], [34, 13], [52, 37], [56, 44]],
-      arcs: [{ label: "144 m", y: 36 }, { label: "247 / 212 / 170 m", y: 40 }],
-      winterDesc: "Links auf dem Fairway direkt unterhalb des vorderen linken Grünbunkers (hinter der 144-m-Linie).",
-      features: ["Schlussbahn Richtung Clubhaus mit tiefem Grün (43 m Grünlänge)", "Grünbogen-Markierung: 144 m", "Fairway-Distanzen: Weiß 247 m · Gelb 212 m · Rot 170 m"]
-    }
-  ];
+// [Par, HCP, Weiß, Gelb, Rot, Grünlänge, Merkmale (|-getrennt)]
+const H=[
+[4,9,380,342,306,27,"Teich rechts im ersten Drittel|Grünbogen 148 m|Fairway: Weiß 207 · Gelb 169 · Rot 135 m"],
+[4,7,345,338,296,35,"Grünbogen 104 m|Fairway: Weiß 184 · Gelb 177 · Rot 134 m"],
+[3,15,204,178,158,31,"Par 3, langer Grünbunker links|Marke: Weiß 149 · Gelb 123 · Rot 101 m"],
+[5,11,518,459,407,37,"Grünbögen 56 m und 173 m|3. Bogen: 313 / 254 / 203 m|2. Bogen: 260 / 201 / 148 m|1. Bogen: 216 / 157 / 104 m"],
+[4,1,418,397,353,35,"Schwerste Bahn (HCP 1), großer Teich rechts|Grünbogen 83 m|Fairway: 207 / 186 / 146 m"],
+[3,17,165,142,121,14,"Teich hinter dem Grün, Bunker davor|Bogen: 143 / 120 / 98 m"],
+[5,3,556,495,436,40,"Dogleg links, Teiche am Abschlag und hinter dem Grün, Schutzhütte|Grünbogen 66 m|2. Bogen: 277 / 216 / 159 m|1. Bogen: 230 / 169 / 112 m"],
+[4,13,312,291,254,26,"Grünbogen 103 m|Fairway: 194 / 173 / 137 m"],
+[4,5,385,362,320,28,"Teich rechts am Grün, Weg zum Clubhaus|Grünbogen 57 m|Fairway: 200 / 177 / 134 m"],
+[4,10,383,340,301,38,"Teich rechts nach dem Abschlag, Schutzhütte|Grünbogen 113 m|Fairway: 235 / 192 / 152 m"],
+[4,12,376,351,309,33,"Grünbogen 162 m|Fairway: 199 / 174 / 133 m"],
+[3,14,159,128,113,32,"Teich umschließt das Grün links, hinten und rechts|Bogen: 116 / 85 / 69 m"],
+[5,2,553,512,452,30,"Dogleg links, zwei Teiche|Grünbögen 77 m und 124 m|2. Bogen: 292 / 250 / 189 m|1. Bogen: 218 / 176 / 115 m"],
+[4,4,400,386,335,30,"Teich am Abschlag, zwei Schutzhütten|Fairway: 198 / 184 / 127 m"],
+[4,16,307,298,260,30,"Teich rechts am Grün, Bunker links|Grünbogen 68 m|Fairway: 186 / 177 / 134 m"],
+[5,6,525,488,429,36,"Teich am Abschlag und rechts am Grün, Schutzhütte|Grünbögen 95 m und 129 m|2. Bogen: 256 / 219 / 161 m|1. Bogen: 224 / 187 / 128 m"],
+[3,18,193,165,148,30,"Mehrere Bunker rund ums Grün|Bogen: 163 / 136 / 119 m"],
+[4,8,395,360,317,43,"Schlussbahn zum Clubhaus, tiefes Grün|Grünbogen 144 m|Fairway: 247 / 212 / 170 m"]
+];
+const XH=[[31.84, 23.5], [25.8, 23.75], [42.99, 24.86], [41.46, 11.63], [36.36, 17.79], [46.19, 41.87], [24.22, 18.55], [34.83, 23.34], [36.31, 21.32], [31.78, 19.99], [36.22, 25.51], [40.29, 41.15], [27.65, 12.46], [18.65, 17.26], [41.03, 14.69], [29.93, 14.82], [43.81, 22.18], [28.6, 18.43]]; // Standardposition der Wintergrüns (% vom Bild)
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="gcv_v2";
+let D=load(),S={mode:"summer",hole:1,place:null,ov:"karte"};
 
-  // Eingebettete SVG-Generatoren für sofortige 1:1-Nutzung ohne externe Bilddateien
-  function buildOverviewSchemaDataUri() {
-    const pinsSvg = HOLES.map(h => `
-      <g transform="translate(${h.mapX * 10}, ${h.mapY * 10})">
-        <circle r="13" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
-        <text y="4" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#0f172a">${h.num}</text>
-      </g>
-    `).join("");
+function load(){
+  try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r==="object"&&!Array.isArray(r))return r}catch(_){}
+  const d={};
+  try{const o=JSON.parse(localStorage.getItem("gc_varus_wintergreens_v1"))||{};for(const k in o)d[k]={wdist:o[k].distance||"",wnote:o[k].note||""}}catch(_){}
+  return d;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(_){toast("Speicher voll – Fotos löschen oder Daten sichern.");return false}}
+function E(n){const e=D[n]||(D[n]={});e.pts=e.pts||[];e.photos=e.photos||[];return e}
+let tt;function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2600)}
 
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
-      <rect width="1000" height="1000" fill="#f8fafc"/>
-      <!-- Gesamtgelände -->
-      <path d="M510,15 L775,115 L695,255 L990,305 L930,565 L750,730 L515,745 L495,910 L355,975 L255,750 L15,675 L345,395 L535,215 L465,95 Z" fill="#84cc16" stroke="#166534" stroke-width="6"/>
-      <!-- Innenbereich -->
-      <path d="M520,35 L750,125 L675,260 L965,315 L910,550 L740,710 L515,725 L485,890 L365,950 L270,735 L40,665 L360,405 L555,220 L485,105 Z" fill="#a3e635" opacity="0.55"/>
-      <!-- Verbindungswege -->
-      <path d="M685,255 L520,610 L510,745 M565,215 L690,255 M70,695 L365,750 L615,745 L640,795" fill="none" stroke="#cbd5e1" stroke-width="9" stroke-linecap="round"/>
-      <path d="M285,505 L365,750 L415,930" fill="none" stroke="#38bdf8" stroke-width="5"/>
-      <!-- Teiche -->
-      <ellipse cx="585" cy="675" rx="42" ry="24" fill="#3b82f6"/>
-      <ellipse cx="825" cy="445" rx="45" ry="25" fill="#3b82f6"/>
-      <ellipse cx="515" cy="365" rx="48" ry="26" fill="#3b82f6"/>
-      <ellipse cx="430" cy="435" rx="34" ry="16" fill="#3b82f6"/>
-      <ellipse cx="285" cy="665" rx="28" ry="42" fill="#3b82f6"/>
-      <ellipse cx="695" cy="105" rx="32" ry="18" fill="#3b82f6"/>
-      <!-- Clubhaus & Driving Range -->
-      <rect x="430" y="750" width="60" height="26" rx="4" fill="#dc2626"/>
-      <polygon points="295,775 375,775 415,930 345,955" fill="#65a30d" stroke="#166534" stroke-width="3"/>
-      <text x="460" y="792" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#1e293b">Clubhaus</text>
-      <text x="500" y="965" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="#14532d">GOLFCLUB VARUS · PLATZÜBERSICHT (18-LOCH)</text>
-      ${pinsSvg}
-    </svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+function ph(t){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#1b2c40"/><text x="400" y="285" fill="#94a3b8" font-family="Arial" font-size="28" text-anchor="middle">Bild fehlt – bitte hochladen als</text><text x="400" y="330" fill="#38bdf8" font-family="Arial" font-size="26" font-weight="700" text-anchor="middle">${t}</text></svg>`)}
+function setImg(el,src){el.onerror=()=>{el.onerror=null;el.src=ph(src)};el.src=src}
+
+function zoomer(st,ct,bd,onTap,mx,dbl){
+  let s=1,x=0,y=0,pd=0,ps=1,mv=0,lt=0;const P=new Map();
+  const ap=()=>{s=Math.min(mx||5,Math.max(1,s));const mx=st.clientWidth*(s-1)/2,my=st.clientHeight*(s-1)/2;
+    if(s===1){x=y=0}else{x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y))}
+    ct.style.transform=`translate(${x}px,${y}px) scale(${s})`;bd.textContent=Math.round(s*100)+" %"};
+  st.addEventListener("wheel",e=>{e.preventDefault();s+=e.deltaY<0?.25:-.25;ap()},{passive:false});
+  st.addEventListener("pointerdown",e=>{st.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);mv=0;
+    if(P.size===2){const[a,b]=[...P.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);ps=s}});
+  st.addEventListener("pointermove",e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(P.size===2){const[a,b]=[...P.values()];if(pd>0){s=ps*Math.hypot(a[0]-b[0],a[1]-b[1])/pd;mv=99;ap()}}
+    else{const dx=e.clientX-o[0],dy=e.clientY-o[1];mv+=Math.abs(dx)+Math.abs(dy);if(s>1){x+=dx;y+=dy;ap()}}});
+  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(e.type==="pointerup"&&P.size===0&&mv<8){const t=Date.now();if(dbl&&t-lt<320){s=s>1?1:2.5;ap();lt=0;return}lt=t;if(onTap)onTap(e)}};
+  st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+  return{by:d=>{s+=d;ap()},reset:()=>{s=1;ap()}};
+}
+const Zo=zoomer($("ovS"),$("ovC"),$("ovZ"),tapOv);
+const Zh=zoomer($("hS"),$("hC"),$("hZ"),tapHole,5,true);
+
+function ov(t){
+  S.ov=t;Zo.reset();$("mK").classList.toggle("on",t==="karte");$("mL").classList.toggle("on",t==="luft");
+  $("ovT").textContent=t==="karte"?"Gesamtübersicht – Platzkarte":"Gesamtübersicht – Gelände / Luftbild";
+  setImg($("ovI"),t==="karte"?"images/uebersicht.jpg":"images/uebersicht-luftbild.jpg");pins();
+}
+function mode(m){
+  S.mode=m;S.place=null;document.body.classList.toggle("w",m==="winter");
+  $("bS").classList.toggle("on",m==="summer");$("bW").classList.toggle("on",m==="winter");
+  $("gT").textContent=m==="winter"?"Alle Wintergrüns":"Alle Spielbahnen";
+  $("gS").textContent=m==="winter"?"Bahn wählen: blinkende Markierung & Entfernung zum Grünanfang.":"Bahn wählen: Bild, Längen, Merkmale, eigene Punkte & Fotos.";
+  Zh.reset();grid();if(!$("vHole").classList.contains("hidden"))hole();
+}
+function grid(){
+  const w=S.mode==="winter";
+  $("grid").innerHTML=H.map((h,i)=>{const e=D[i+1]||{};
+    const extra=w?`<div class="gold">${e.wdist?"❄ "+esc(e.wdist)+" m zum Grün":"Abstand offen"}${e.wx!=null?" · ⌖":""}</div>`:((e.pts&&e.pts.length)||(e.photos&&e.photos.length)?`<div class="gold">${(e.pts||[]).length} Punkte · ${(e.photos||[]).length} Fotos</div>`:"");
+    return `<button class="tile" onclick="open_(${i+1})"><div class="tt"><span>Bahn ${i+1}</span><span class="par">Par ${h[0]}</span></div><div class="meta">Gelb ${h[3]} m · Rot ${h[4]} m · HCP ${h[1]}</div>${extra}</button>`}).join("");
+}
+function home(){$("vHole").classList.add("hidden");$("vScore").classList.add("hidden");$("vHome").classList.remove("hidden");S.place=null;grid();scrollTo({top:0,behavior:"smooth"})}
+function open_(n){S.hole=n;S.place=null;$("vScore").classList.add("hidden");$("vHome").classList.add("hidden");$("vHole").classList.remove("hidden");Zh.reset();hole();scrollTo({top:0,behavior:"smooth"})}
+function go(d){let n=S.hole+d;if(n<1)n=18;if(n>18)n=1;open_(n)}
+
+function plc(t){S.place=S.place===t?null:t;layer();hint()}
+function hint(){
+  $("hS").classList.toggle("pl",!!S.place);
+  $("tPt").classList.toggle("on",S.place==="pt");$("tXh").classList.toggle("on",S.place==="xh");
+  $("hHint").textContent=S.place==="pt"?"Tippe auf die Stelle im Bild, die du markieren willst.":S.place==="xh"?"Tippe auf die neue Position des Wintergrüns.":"Zoomen: Pinch oder Doppeltipp · Verschieben: Ziehen";
+}
+function tapHole(ev){
+  if(!S.place)return;
+  const r=$("hI").getBoundingClientRect();
+  const x=(ev.clientX-r.left)/r.width*100,y=(ev.clientY-r.top)/r.height*100;
+  if(x<0||x>100||y<0||y>100)return;
+  const e=E(S.hole),p=S.place;
+  if(p==="xh"){e.wx=+x.toFixed(2);e.wy=+y.toFixed(2)}
+  else{
+    const l=prompt("Bezeichnung des Punkts (z. B. Bunker, Landezone, Layup):","");if(l===null){return}
+    const d=prompt("Distanz in Metern (optional, z. B. 135 oder 135,5):","");
+    e.pts.push({x:+x.toFixed(2),y:+y.toFixed(2),l:l.trim()||"Punkt",d:d?d.trim():"",m:S.mode});
   }
+  S.place=null;save();hint();layer();lists();
+}
+function myPts(){return E(S.hole).pts.map((p,i)=>({...p,i})).filter(p=>p.m===S.mode)}
+function layer(){
+  const e=E(S.hole),w=S.mode==="winter";let h="";
+  const xp=e.wx!=null?[e.wx,e.wy]:XH[S.hole-1];
+  if(w&&xp)h+=`<div class="xh" style="left:${xp[0]}%;top:${xp[1]}%"><b>Wintergrün${e.wdist?" · "+esc(e.wdist)+" m":""}</b></div>`;
+  myPts().forEach((p,k)=>{h+=`<div class="pt" style="left:${p.x}%;top:${p.y}%">${k+1}<i>${esc(p.l)}${p.d?" · "+esc(p.d)+" m":""}</i></div>`});
+  $("hL").innerHTML=h;
+}
+function lists(){
+  const e=E(S.hole);
+  $("pts").innerHTML=myPts().map((p,k)=>`<li><span><b>${k+1}.</b> ${esc(p.l)}${p.d?" – <b>"+esc(p.d)+" m</b>":""}</span><button class="btn" onclick="editPt(${p.i})">✎</button><button class="btn danger" onclick="delPt(${p.i})">✕</button></li>`).join("")||`<li class="sub">Noch keine Punkte – „＋ Punkt setzen“ nutzen.</li>`;
+  $("ph").innerHTML=e.photos.map((u,i)=>`<div><img src="${u}" alt="Foto ${i+1}" onclick="lb(${i})"><button onclick="delPh(${i})">✕</button></div>`).join("");
+}
+function editPt(i){const p=E(S.hole).pts[i];const l=prompt("Bezeichnung:",p.l);if(l===null)return;const d=prompt("Distanz in Metern:",p.d||"");p.l=l.trim()||p.l;p.d=d?d.trim():"";save();layer();lists()}
+function delPt(i){if(!confirm("Punkt löschen?"))return;E(S.hole).pts.splice(i,1);save();layer();lists()}
+function delPh(i){if(!confirm("Foto löschen?"))return;E(S.hole).photos.splice(i,1);save();lists()}
+function lb(i){fs(E(S.hole).photos[i])}
 
-  function buildOverviewAerialDataUri() {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
-      <defs>
-        <linearGradient id="turf" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#3f7d20"/>
-          <stop offset="50%" stop-color="#4d9428"/>
-          <stop offset="100%" stop-color="#2d5a17"/>
-        </linearGradient>
-      </defs>
-      <rect width="1000" height="1000" fill="#f8fafc"/>
-      <path d="M485,25 L565,155 L655,140 L795,25 L965,55 L975,365 L825,655 L825,885 L625,980 L485,980 L385,845 L215,875 L15,745 L235,445 L335,235 L475,125 Z" fill="url(#turf)" stroke="#1a3a0c" stroke-width="8"/>
-      <!-- Fairway-Schneisen im Luftbild-Stil -->
-      <g fill="#65b836" opacity="0.88">
-        <path d="M510,75 Q545,165 495,245 L535,255 Q585,165 545,75 Z"/>
-        <path d="M620,185 Q755,115 885,75 L900,105 Q770,150 640,210 Z"/>
-        <path d="M665,295 Q795,215 915,175 L930,205 Q810,250 685,320 Z"/>
-        <path d="M625,385 Q605,535 615,675 L645,675 Q635,535 655,385 Z"/>
-        <path d="M495,385 Q485,545 495,715 L525,715 Q515,545 525,385 Z"/>
-        <path d="M355,365 Q345,565 375,755 L405,755 Q375,565 385,365 Z"/>
-        <path d="M235,485 Q245,635 285,775 L315,775 Q275,635 265,485 Z"/>
-        <path d="M65,715 Q165,645 245,595 L260,620 Q180,670 85,740 Z"/>
-      </g>
-      <!-- Wasserflächen im Luftbild -->
-      <ellipse cx="475" cy="235" rx="45" ry="26" fill="#172554"/>
-      <ellipse cx="875" cy="305" rx="38" ry="28" fill="#172554"/>
-      <ellipse cx="305" cy="725" rx="28" ry="44" fill="#172554"/>
-      <ellipse cx="505" cy="845" rx="34" ry="20" fill="#172554"/>
-      <!-- Bunker-Akzente -->
-      <g fill="#f5e6c8">
-        <circle cx="595" cy="95" r="12"/><circle cx="915" cy="70" r="14"/><circle cx="695" cy="275" r="13"/>
-        <circle cx="465" cy="365" r="14"/><circle cx="595" cy="405" r="12"/><circle cx="455" cy="705" r="13"/>
-        <circle cx="755" cy="835" r="12"/><circle cx="525" cy="935" r="13"/><circle cx="215" cy="755" r="11"/>
-      </g>
-      <!-- Clubhaus-Komplex -->
-      <rect x="520" y="610" width="48" height="28" rx="4" fill="#b91c1c" stroke="#fef2f2" stroke-width="2"/>
-      <text x="500" y="968" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#1e293b">GOLFCLUB VARUS · GELÄNDE- / LUFTBILDANSICHT</text>
-    </svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  }
+function shrink(f){return new Promise(res=>{const r=new FileReader();r.onerror=()=>res(null);r.onload=()=>{const im=new Image();im.onerror=()=>res(null);
+  im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.72))};im.src=r.result};r.readAsDataURL(f)})}
+async function addPh(inp){
+  const e=E(S.hole);
+  for(const f of inp.files){const u=await shrink(f);if(!u)continue;e.photos.push(u);if(!save()){e.photos.pop();break}}
+  inp.value="";lists();
+}
+function inp(){
+  const e=E(S.hole),w=S.mode==="winter";
+  if(w){e.wdist=$("wd").value.trim();e.wnote=$("nt").value}else e.note=$("nt").value;
+  save();layer();
+}
 
-  function buildHoleCardDataUri(hole, withBlueCross) {
-    let fairwayPath = "M 380,690 L 340,560 L 285,360 L 250,150 L 295,135 L 345,345 L 400,550 L 420,680 Z";
-    let greenCx = 270, greenCy = 135;
+function hole(){
+  const n=S.hole,h=H[n-1],e=E(n),w=S.mode==="winter",p=String(n).padStart(2,"0");
+  setImg($("hI"),`images/bahn-${p}.jpg`);
+  $("hT").textContent=`Bahn ${n} – ${w?"Wintergrün":"Sommergrün"}`;
+  $("dT").textContent=`Bahn ${n}`;$("dB").textContent=`Par ${h[0]}`;
+  $("sP").textContent=h[0];$("sH").textContent=h[1];$("sG").textContent=h[5]+" m";
+  $("tW").textContent=h[2]+" m";$("tY").textContent=h[3]+" m";$("tR").textContent=h[4]+" m";
+  $("edW").classList.toggle("hidden",!w);$("tXh").classList.toggle("hidden",!w);
+  $("wd").value=e.wdist||"";$("nt").value=(w?e.wnote:e.note)||"";
+  $("ntL").textContent=w?"Eigene Notiz zum Wintergrün":"Eigene Notiz zur Bahn";
+  $("feat").innerHTML=h[6].split("|").map(f=>`<li><span>${esc(f)}</span></li>`).join("");
+  $("strip").innerHTML=H.map((_,i)=>`<button class="${i+1===n?"on":""}" onclick="open_(${i+1})">${i+1}</button>`).join("");
+  const b=$("strip").children[n-1];if(b&&b.scrollIntoView)b.scrollIntoView({inline:"center",block:"nearest"});
+  hint();layer();lists();
+}
 
-    if (hole.shape === "straight") {
-      fairwayPath = "M 410,690 L 365,550 L 335,350 L 330,130 L 385,130 L 395,350 L 415,550 L 445,680 Z";
-      greenCx = 358; greenCy = 122;
-    } else if (hole.shape === "par3") {
-      fairwayPath = "M 435,680 L 370,510 L 325,330 L 315,170 L 395,165 L 415,330 L 430,510 L 465,670 Z";
-      greenCx = 355; greenCy = 155;
-    } else if (hole.shape === "dogleg-left") {
-      fairwayPath = "M 475,685 L 425,545 L 415,390 L 245,175 L 295,145 L 465,365 L 475,540 L 510,675 Z";
-      greenCx = 262; greenCy = 148;
-    } else if (hole.shape === "par5-straight") {
-      fairwayPath = "M 430,700 L 365,540 L 335,340 L 325,110 L 380,110 L 395,340 L 415,540 L 460,690 Z";
-      greenCx = 352; greenCy = 102;
-    }
+function exp(){
+  const a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));
+  a.href=u;a.download="golfclub-varus-daten.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast("Daten gesichert");
+}
+function imp(ev){
+  const f=ev.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=="object"||Array.isArray(o))throw 0;D=o;save();grid();if(!$("vHole").classList.contains("hidden"))hole();toast("Daten geladen")}catch(_){toast("Ungültige Datei")}ev.target.value=""};
+  r.readAsText(f);
+}
+document.addEventListener("keydown",e=>{if($("vHole").classList.contains("hidden")||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1)});
 
-    let pondSvg = "";
-    if (hole.pond === "right-tee") {
-      pondSvg = `<path d="M 455,460 Q 535,450 545,545 Q 520,615 460,590 Z" fill="#2563eb" opacity="0.9"/>
-                 <text x="500" y="535" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#fff">Teich</text>`;
-    } else if (hole.pond === "right-mid") {
-      pondSvg = `<path d="M 415,245 Q 515,235 510,365 Q 475,435 415,395 Z" fill="#2563eb" opacity="0.9"/>
-                 <text x="462" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#fff">Teich</text>`;
-    } else if (hole.pond === "behind-green") {
-      pondSvg = `<path d="M 245,45 Q 435,35 445,155 Q 355,175 255,155 Z" fill="#2563eb" opacity="0.9"/>
-                 <text x="345" y="105" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#fff">Teich</text>`;
-    } else if (hole.pond === "right-green") {
-      pondSvg = `<path d="M 395,85 Q 485,95 475,235 Q 415,255 395,195 Z" fill="#2563eb" opacity="0.9"/>
-                 <text x="438" y="170" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#fff">Teich</text>`;
-    } else if (hole.pond === "island-12") {
-      pondSvg = `<path d="M 245,95 Q 455,85 455,265 Q 365,305 285,255 Q 235,205 245,95 Z" fill="#2563eb" opacity="0.88"/>
-                 <text x="345" y="120" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#fff">Teich</text>`;
-    } else if (hole.pond === "both-7" || hole.pond === "both-13" || hole.pond === "both-16") {
-      pondSvg = `<path d="M 385,75 Q 465,75 455,175 Q 405,195 385,155 Z" fill="#2563eb" opacity="0.88"/>
-                 <path d="M 335,555 Q 425,555 415,675 Q 345,685 335,625 Z" fill="#2563eb" opacity="0.88"/>
-                 <text x="420" y="130" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Teich</text>`;
-    } else if (hole.pond === "tee-14") {
-      pondSvg = `<path d="M 445,535 Q 545,525 535,665 Q 445,685 445,605 Z" fill="#2563eb" opacity="0.88"/>
-                 <text x="492" y="605" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#fff">Teich</text>`;
-    }
+// ---- Vollbild ----
+const Zf=zoomer($("fsS"),$("fsC"),$("fsZ"),null,10,true);
+function fs(src){Zf.reset();$("fsI").src=src;$("fs").classList.remove("hidden")}
+function fsx(){$("fs").classList.add("hidden")}
+// ---- Pins auf der Übersicht ----
+function PP(){D.pins=D.pins||{};return D.pins[S.ov]=D.pins[S.ov]||{}}
+function pins(){const P=PP();$("ovL").innerHTML=Object.keys(P).map(n=>`<div class="pin" style="left:${P[n].x}%;top:${P[n].y}%">${n}</div>`).join("")}
+function pe(){S.pin=!S.pin;$("mP").classList.toggle("on",S.pin);$("ovS").classList.toggle("pl",S.pin);toast(S.pin?"Tippe auf die Karte und gib die Bahnnummer ein.":"Pins fixiert – Tippen auf einen Pin öffnet die Bahn.")}
+function tapOv(ev){
+  const r=$("ovI").getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*100,y=(ev.clientY-r.top)/r.height*100;
+  if(x<0||x>100||y<0||y>100)return;const P=PP();
+  if(S.pin){const n=parseInt(prompt("Bahnnummer (1–18) für diesen Pin:",""));if(n>=1&&n<=18){P[n]={x:+x.toFixed(2),y:+y.toFixed(2)};save();pins()}return}
+  let b=null,bd=1e9;for(const n in P){const d=Math.hypot((P[n].x-x)*r.width/100,(P[n].y-y)*r.height/100);if(d<bd){bd=d;b=n}}
+  if(b&&bd<28)open_(+b);
+}
+// ---- Platzmodus ----
+function play(d){
+  if(d){S.hole+=d;if(S.hole<1)S.hole=18;if(S.hole>18)S.hole=1}
+  const n=S.hole,h=H[n-1],e=E(n),w=S.mode==="winter",nt=w?e.wnote:e.note;
+  $("play").innerHTML=`<div class="row" style="width:100%;justify-content:space-between"><button class="btn" onclick="play(-1)">◀</button><button class="btn" onclick="closePlay()">✕ Schließen</button><button class="btn" onclick="play(1)">▶</button></div>
+  <div class="sub">BAHN · ${w?"WINTERGRÜN":"SOMMERGRÜN"}</div><div class="big">${n}</div>
+  <div class="sub">Par ${h[0]} · HCP ${h[1]} · Grünlänge ${h[5]} m</div>
+  <div class="pd"><div style="background:#f8fafc;color:#0f172a">${h[2]}</div><div style="background:#facc15;color:#0f172a">${h[3]}</div><div style="background:#dc2626;color:#fff">${h[4]}</div></div>
+  ${w&&e.wdist?`<div class="pd" style="grid-template-columns:1fr"><div style="background:var(--wi);color:#082f49">❄ ${esc(e.wdist)} m zum Grün</div></div>`:""}
+  ${nt?`<p class="sub" style="font-size:1rem;text-align:center">${esc(nt)}</p>`:""}`;
+  $("play").classList.remove("hidden");
+  try{if(!WL&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>{WL=l}).catch(()=>{})}catch(_){}
+}
+let WL=null;
+function closePlay(){$("play").classList.add("hidden");if(WL){try{WL.release()}catch(_){}WL=null}if(!$("vHole").classList.contains("hidden"))hole()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){fsx();closePlay();ssX()}});
+// ---- Scorekarte ----
+function R(){return D._r||(D._r={sv:"",s:Array(18).fill("")})}
+function calc(){const r=R(),sv=parseInt(r.sv)||0;let b=0,st=0,pp=0,n=0;
+  r.s.forEach((v,i)=>{const g=parseInt(v);if(!g)return;const h=H[i];n++;b+=g;pp+=h[0];st+=Math.max(0,2+h[0]+Math.floor(sv/18)+(h[1]<=sv%18?1:0)-g)});
+  return{b,st,d:b-pp,n,sv}}
+function score(){S.place=null;$("vHome").classList.add("hidden");$("vHole").classList.add("hidden");$("vScore").classList.remove("hidden");sc();rl();scrollTo({top:0})}
+function sc(){const r=R();$("sv").value=r.sv;
+  $("sc").innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">`+H.map((h,i)=>`<div class="sb"><small>Bahn ${i+1} · Par ${h[0]} · HCP ${h[1]}</small><input type="number" min="1" max="20" inputmode="numeric" value="${esc(r.s[i])}" style="text-align:center;font-weight:800" oninput="scIn(${i},this.value)"></div>`).join("")+`</div>`;scT()}
+function scT(){const c=calc();$("scT").innerHTML=`<div class="sb"><small>Brutto (${c.n} Bahnen)</small><b>${c.b}</b></div><div class="sb"><small>zu Par</small><b>${c.d>0?"+":""}${c.d}</b></div><div class="sb"><small>Stableford</small><b>${c.st}</b></div>`}
+function scIn(i,v){R().s[i]=v;save();scT()}
+function svRound(){const c=calc();if(!c.n){toast("Noch keine Scores eingetragen");return}
+  (D._L=D._L||[]).unshift({t:new Date().toLocaleDateString("de-DE"),b:c.b,d:c.d,st:c.st,n:c.n});save();toast("Runde gespeichert");rl()}
+function clrRound(){if(!confirm("Scorekarte leeren?"))return;D._r=null;save();sc()}
+function rl(){$("rounds").innerHTML=(D._L||[]).map((x,i)=>`<li><span>${x.t} · ${x.b} Schläge (${x.d>0?"+":""}${x.d}) · ${x.st} Stbf · ${x.n} Bahnen</span><button class="btn danger" onclick="delR(${i})">✕</button></li>`).join("")||`<li class="sub">Noch keine Runden.</li>`}
+function delR(i){D._L.splice(i,1);save();rl()}
+// ---- Diashow ----
+let SS={i:0,t:null},sx=null;
+function slide(){if(!E(S.hole).photos.length){toast("Noch keine Fotos bei dieser Bahn");return}SS.i=0;$("ss").classList.remove("hidden");ssShow();ssTog(true)}
+function ssShow(){const ph=E(S.hole).photos;SS.i=(SS.i+ph.length)%ph.length;$("ssI").src=ph[SS.i];$("ssN").textContent=`Bahn ${S.hole} · ${SS.i+1}/${ph.length}`}
+function ssGo(d){SS.i+=d;ssShow();if(SS.t)ssTog(true)}
+function ssTog(on){const run=on===undefined?!SS.t:on;clearInterval(SS.t);SS.t=null;if(run){SS.t=setInterval(()=>{SS.i++;ssShow()},3500)}$("ssP").textContent=run?"⏸":"▶"}
+function ssX(){clearInterval(SS.t);SS.t=null;$("ss").classList.add("hidden")}
+$("ss").addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+$("ss").addEventListener("touchend",e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>50)ssGo(d<0?1:-1)});
+// ---- Theme & PWA ----
+function theme(){const l=document.body.classList.toggle("light");try{localStorage.setItem("gcv_th",l?"l":"d")}catch(_){}document.querySelector("meta[name=theme-color]").content=l?"#eef3f8":"#0b131e"}
+try{if(localStorage.getItem("gcv_th")==="l")theme()}catch(_){}
+try{
+  const I="data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='#22c55e'/><text x='50' y='66' font-size='46' font-weight='900' text-anchor='middle' fill='#052e16' font-family='Arial'>GV</text></svg>");
+  const ic=document.createElement("link");ic.rel="icon";ic.href=I;document.head.appendChild(ic);
+  const t=document.createElement("link");t.rel="apple-touch-icon";t.href=I;document.head.appendChild(t);
+}catch(_){}
 
-    const bunkersSvg = hole.bunkers.map(([bx, by]) =>
-      `<ellipse cx="${bx * 8}" cy="${by * 8}" rx="18" ry="12" fill="#f3d9b1" stroke="#a16207" stroke-width="1.5"/>`
-    ).join("");
-
-    const arcsSvg = hole.arcs.map(a => {
-      const ay = a.y * 8;
-      return `
-        <path d="M 190,${ay + 25} Q 350,${ay - 20} 510,${ay + 15}" fill="none" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="5,4"/>
-        <rect x="75" y="${ay - 12}" width="155" height="22" rx="6" fill="rgba(255,255,255,0.88)" stroke="#cbd5e1"/>
-        <text x="152" y="${ay + 3}" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">${a.label}</text>
-      `;
-    }).join("");
-
-    const bx = hole.winterX * 8;
-    const by = hole.winterY * 8;
-    const blueCrossSvg = withBlueCross ? `
-      <g transform="translate(${bx}, ${by})">
-        <line x1="-11" y1="-11" x2="11" y2="11" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round"/>
-        <line x1="11" y1="-11" x2="-11" y2="11" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round"/>
-      </g>
-    ` : "";
-
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#dbeafe"/>
-          <stop offset="75%" stop-color="#eff6ff"/>
-          <stop offset="100%" stop-color="#65a30d"/>
-        </linearGradient>
-      </defs>
-      <rect width="800" height="800" fill="url(#sky)"/>
-      ${pondSvg}
-      <!-- Rough & Fairway -->
-      <path d="${fairwayPath}" fill="#4d7c0f" stroke="#365314" stroke-width="18" stroke-linejoin="round"/>
-      <path d="${fairwayPath}" fill="#84cc16"/>
-      ${bunkersSvg}
-      <!-- Grün & Fahne -->
-      <ellipse cx="${greenCx}" cy="${greenCy}" rx="34" ry="26" fill="#15803d" stroke="#052e16" stroke-width="2"/>
-      <circle cx="${greenCx}" cy="${greenCy}" r="4" fill="#ffffff"/>
-      <line x1="${greenCx}" y1="${greenCy}" x2="${greenCx}" y2="${greenCy - 26}" stroke="#ffffff" stroke-width="2"/>
-      <polygon points="${greenCx},${greenCy - 26} ${greenCx + 18},${greenCy - 20} ${greenCx},${greenCy - 14}" fill="#dc2626"/>
-      <!-- Spiellinie -->
-      <line x1="415" y1="675" x2="${greenCx}" y2="${greenCy}" stroke="#0f172a" stroke-width="1.5" opacity="0.65"/>
-      ${arcsSvg}
-      ${blueCrossSvg}
-      <!-- Grünlänge Label -->
-      <rect x="65" y="65" width="165" height="30" rx="8" fill="rgba(255,255,255,0.9)" stroke="#cbd5e1"/>
-      <text x="147" y="85" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Grünlänge ${hole.greenLength} m</text>
-      <!-- Info-Kasten oben rechts -->
-      <g transform="translate(555, 35)">
-        <rect x="25" y="45" width="195" height="235" rx="14" fill="#3f6212"/>
-        <circle cx="48" cy="52" r="46" fill="#4d7c0f" stroke="#ffffff" stroke-width="4"/>
-        <text x="48" y="69" text-anchor="middle" font-family="Arial,sans-serif" font-size="46" font-weight="800" fill="#ffffff">${hole.num}</text>
-        <rect x="125" y="35" width="80" height="44" rx="6" fill="#ffffff"/>
-        <text x="165" y="65" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="800" fill="#0f172a">${hole.par}</text>
-        <text x="165" y="96" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff">Par</text>
-        <rect x="38" y="112" width="80" height="44" rx="6" fill="#ffffff"/>
-        <text x="78" y="142" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="800" fill="#0f172a">${hole.white}</text>
-        <rect x="125" y="112" width="80" height="44" rx="6" fill="#ffffff"/>
-        <text x="165" y="142" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="800" fill="#0f172a">${hole.hcp}</text>
-        <text x="165" y="173" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff">Hcp</text>
-        <rect x="38" y="188" width="80" height="44" rx="6" fill="#facc15"/>
-        <text x="78" y="218" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="800" fill="#0f172a">${hole.yellow}</text>
-        <rect x="125" y="188" width="80" height="44" rx="6" fill="#dc2626"/>
-        <text x="165" y="218" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="800" fill="#ffffff">${hole.red}</text>
-        <text x="78" y="250" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#ecfccb">Distanz in Meter</text>
-      </g>
-      <!-- Club-Branding unten links -->
-      <text x="35" y="742" font-family="Georgia,serif" font-size="38" font-weight="700" fill="#14532d">GOLFCLUB VARUS</text>
-      <text x="37" y="768" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#1e293b">AM WIEHENGEBIRGE</text>
-    </svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  }
-
-  const EMBEDDED_OVERVIEW_SCHEMA = buildOverviewSchemaDataUri();
-  const EMBEDDED_OVERVIEW_AERIAL = buildOverviewAerialDataUri();
-
-  const STORAGE_KEY = "gc_varus_wintergreens_v1";
-  let state = {
-    mode: "summer",
-    overviewMap: "schema",
-    detailImgSrc: "summer",
-    currentHole: 1,
-    winterData: loadWinterStorage()
-  };
-
-  function loadWinterStorage() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw && typeof JSON.parse(raw) === "object" ? JSON.parse(raw) : {};
-    } catch (_) {
-      return {};
-    }
-  }
-
-  function persistWinterStorage() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.winterData));
-    } catch (_) {}
-  }
-
-  function getWinterEntry(holeNum) {
-    return state.winterData[holeNum] || { distance: "", note: "" };
-  }
-
-  function saveCurrentWinterData() {
-    const distVal = document.getElementById("inputDistanceToGreen").value.trim();
-    const noteVal = document.getElementById("inputWinterNote").value;
-    state.winterData[state.currentHole] = { distance: distVal, note: noteVal };
-    persistWinterStorage();
-    updateWinterMarkerBadge();
-    renderHoleGrid();
-    document.getElementById("saveStatus").textContent =
-      "Gespeichert (" + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr)";
-  }
-
-  function createZoomController(stageId, contentId, badgeId) {
-    const stage = document.getElementById(stageId);
-    const content = document.getElementById(contentId);
-    const badge = document.getElementById(badgeId);
-
-    let scale = 1, tx = 0, ty = 0;
-    let isDragging = false, movedSinceDown = false;
-    let startX = 0, startY = 0;
-    let initialPinchDist = null, initialPinchScale = 1;
-
-    function clampPan() {
-      if (scale <= 1) {
-        tx = 0;
-        ty = 0;
-        return;
-      }
-      const maxOffsetX = (stage.clientWidth * (scale - 1)) * 0.65;
-      const maxOffsetY = (stage.clientHeight * (scale - 1)) * 0.65;
-      tx = Math.min(Math.max(tx, -maxOffsetX), maxOffsetX);
-      ty = Math.min(Math.max(ty, -maxOffsetY), maxOffsetY);
-    }
-
-    function applyTransform() {
-      scale = Math.min(Math.max(scale, 1), 5);
-      clampPan();
-      content.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
-      badge.textContent = `${Math.round(scale * 100)} %`;
-    }
-
-    function zoomBy(delta) { scale += delta; applyTransform(); }
-    function reset() { scale = 1; tx = 0; ty = 0; applyTransform(); }
-    function wasDragged() { return movedSinceDown; }
-
-    stage.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      zoomBy(e.deltaY < 0 ? 0.25 : -0.25);
-    }, { passive: false });
-
-    stage.addEventListener("mousedown", (e) => {
-      if (e.target.classList.contains("map-pin")) return;
-      isDragging = true;
-      movedSinceDown = false;
-      startX = e.clientX - tx;
-      startY = e.clientY - ty;
-    });
-
-    window.addEventListener("mousemove", (e) => {
-      if (!isDragging) return;
-      const nextTx = e.clientX - startX;
-      const nextTy = e.clientY - startY;
-      if (Math.hypot(nextTx - tx, nextTy - ty) > 6) movedSinceDown = true;
-      tx = nextTx;
-      ty = nextTy;
-      applyTransform();
-    });
-
-    window.addEventListener("mouseup", () => { isDragging = false; });
-
-    stage.addEventListener("touchstart", (e) => {
-      if (e.target.classList.contains("map-pin")) return;
-      if (e.touches.length === 1) {
-        isDragging = true;
-        movedSinceDown = false;
-        startX = e.touches[0].clientX - tx;
-        startY = e.touches[0].clientY - ty;
-      } else if (e.touches.length === 2) {
-        isDragging = false;
-        movedSinceDown = true;
-        initialPinchDist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        initialPinchScale = scale;
-      }
-    }, { passive: true });
-
-    stage.addEventListener("touchmove", (e) => {
-      if (e.touches.length === 1 && isDragging) {
-        e.preventDefault();
-        const nextTx = e.touches[0].clientX - startX;
-        const nextTy = e.touches[0].clientY - startY;
-        if (Math.hypot(nextTx - tx, nextTy - ty) > 6) movedSinceDown = true;
-        tx = nextTx;
-        ty = nextTy;
-        applyTransform();
-      } else if (e.touches.length === 2 && initialPinchDist) {
-        e.preventDefault();
-        const dist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        if (initialPinchDist > 0) {
-          scale = initialPinchScale * (dist / initialPinchDist);
-          applyTransform();
-        }
-      }
-    }, { passive: false });
-
-    stage.addEventListener("touchend", () => {
-      isDragging = false;
-      initialPinchDist = null;
-    });
-
-    return { zoomBy, reset, wasDragged };
-  }
-
-  const overviewZoom = createZoomController("overviewStage", "overviewContent", "overviewZoomBadge");
-  const holeZoom = createZoomController("holeStage", "holeContent", "holeZoomBadge");
-
-  // Lädt optionales externes JPG aus images/ und fällt automatisch auf die eingebettete Grafik zurück
-  function loadSmartImage(imgEl, externalPath, embeddedDataUri) {
-    imgEl.onerror = () => {
-      imgEl.onerror = null;
-      imgEl.src = embeddedDataUri;
-    };
-    imgEl.src = externalPath;
-  }
-
-  function selectOverviewMap(type) {
-    state.overviewMap = type;
-    overviewZoom.reset();
-    const img = document.getElementById("overviewImg");
-    const btnSchema = document.getElementById("btnMapSchema");
-    const btnAerial = document.getElementById("btnMapAerial");
-
-    if (type === "schema") {
-      btnSchema.classList.add("active");
-      btnAerial.classList.remove("active");
-      document.getElementById("overviewTitle").textContent = "Gesamtübersicht – Platzkarte (Bahnen 1–18)";
-      loadSmartImage(img, "images/uebersicht.jpg", EMBEDDED_OVERVIEW_SCHEMA);
-      document.getElementById("pinToggleLabel").classList.remove("hidden");
-    } else {
-      btnAerial.classList.add("active");
-      btnSchema.classList.remove("active");
-      document.getElementById("overviewTitle").textContent = "Gesamtübersicht – Gelände / Luftbild";
-      loadSmartImage(img, "images/uebersicht-luftbild.jpg", EMBEDDED_OVERVIEW_AERIAL);
-      document.getElementById("pinToggleLabel").classList.add("hidden");
-    }
-    renderOverviewPins();
-  }
-
-  function setMode(newMode) {
-    state.mode = newMode;
-    state.detailImgSrc = newMode === "winter" ? "winter" : "summer";
-    holeZoom.reset();
-
-    const btnSummer = document.getElementById("btnModeSummer");
-    const btnWinter = document.getElementById("btnModeWinter");
-    const backupBox = document.getElementById("winterBackupControls");
-
-    if (newMode === "summer") {
-      btnSummer.className = "mode-btn active-summer";
-      btnWinter.className = "mode-btn";
-      document.getElementById("gridHeading").textContent = "Alle Spielbahnen einzeln auswählen (1–18)";
-      document.getElementById("gridSub").textContent = "Wähle eine Bahn für Detailgrafik, Zoom-Ansicht, Längen und Wegpunkte.";
-      backupBox.classList.add("hidden");
-    } else {
-      btnSummer.className = "mode-btn";
-      btnWinter.className = "mode-btn active-winter";
-      document.getElementById("gridHeading").textContent = "Alle Wintergrüns einzeln auswählen (1–18)";
-      document.getElementById("gridSub").textContent = "Wähle eine Bahn für die hervorgehobene Wintergrün-Markierung und die Entfernung zum Grünanfang.";
-      backupBox.classList.remove("hidden");
-    }
-
-    renderOverviewPins();
-    renderHoleGrid();
-
-    if (!document.getElementById("detailView").classList.contains("hidden")) {
-      updateDetailView();
-    }
-  }
-
-  function renderOverviewPins() {
-    const layer = document.getElementById("overviewPinsLayer");
-    const showPins = state.overviewMap === "schema" && document.getElementById("toggleMapPins").checked;
-    layer.innerHTML = "";
-    if (!showPins) return;
-
-    HOLES.forEach((hole) => {
-      const pin = document.createElement("button");
-      pin.type = "button";
-      pin.className = "map-pin" + (state.mode === "winter" ? " winter-mode" : "");
-      pin.style.left = hole.mapX + "%";
-      pin.style.top = hole.mapY + "%";
-      pin.textContent = hole.num;
-      pin.title = `${hole.name} (Par ${hole.par}) öffnen`;
-      pin.onclick = (e) => {
-        e.stopPropagation();
-        if (overviewZoom.wasDragged()) return;
-        openHole(hole.num);
-      };
-      layer.appendChild(pin);
-    });
-  }
-
-  function renderHoleGrid() {
-    const grid = document.getElementById("holeGrid");
-    grid.innerHTML = "";
-
-    HOLES.forEach((hole) => {
-      const wData = getWinterEntry(hole.num);
-      const tile = document.createElement("button");
-      tile.type = "button";
-      tile.className = "hole-tile" + (state.mode === "winter" ? " winter" : "");
-      tile.onclick = () => openHole(hole.num);
-
-      const distLabel = wData.distance
-        ? `Wintergrün → Grün: ${wData.distance} m`
-        : "Abstand Grünanfang: offen";
-
-      tile.innerHTML = `
-        <div class="hole-tile-top">
-          <span class="hole-num">${hole.name}</span>
-          <span class="hole-par">Par ${hole.par}</span>
-        </div>
-        <div class="hole-meta">Gelb ${hole.yellow} m · Rot ${hole.red} m · HCP ${hole.hcp}</div>
-        ${state.mode === "winter" ? `<div class="hole-winter-badge">${distLabel}</div>` : ""}
-      `;
-      grid.appendChild(tile);
-    });
-  }
-
-  function showHome() {
-    document.getElementById("detailView").classList.add("hidden");
-    document.getElementById("homeView").classList.remove("hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function openHole(holeNum) {
-    state.currentHole = holeNum;
-    state.detailImgSrc = state.mode === "winter" ? "winter" : "summer";
-    document.getElementById("homeView").classList.add("hidden");
-    document.getElementById("detailView").classList.remove("hidden");
-    holeZoom.reset();
-    updateDetailView();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function navigateHole(delta) {
-    let next = state.currentHole + delta;
-    if (next < 1) next = 18;
-    if (next > 18) next = 1;
-    openHole(next);
-  }
-
-  function setDetailImgSource(srcType) {
-    state.detailImgSrc = srcType;
-    holeZoom.reset();
-    renderDetailImage();
-  }
-
-  function renderDetailImage() {
-    const hole = HOLES.find((h) => h.num === state.currentHole);
-    const padNum = String(hole.num).padStart(2, "0");
-    const btnS = document.getElementById("btnDetailImgSummer");
-    const btnW = document.getElementById("btnDetailImgWinter");
-    const imgEl = document.getElementById("holeImg");
-    const marker = document.getElementById("winterMarker");
-    const highlightCtrl = document.getElementById("winterHighlightControl");
-
-    if (state.detailImgSrc === "winter") {
-      btnW.classList.add("active");
-      btnS.classList.remove("active");
-      highlightCtrl.classList.remove("hidden");
-      document.getElementById("detailImgTitle").textContent = `${hole.name} – Wintergrün-Ansicht`;
-
-      const fallbackWinter = buildHoleCardDataUri(hole, true);
-      loadSmartImage(imgEl, `images/winter-${padNum}.jpg`, fallbackWinter);
-
-      const showHighlight = document.getElementById("toggleWinterMarker").checked;
-      if (showHighlight) {
-        marker.classList.remove("hidden");
-        marker.style.left = hole.winterX + "%";
-        marker.style.top = hole.winterY + "%";
-        updateWinterMarkerBadge();
-      } else {
-        marker.classList.add("hidden");
-      }
-    } else {
-      btnS.classList.add("active");
-      btnW.classList.remove("active");
-      highlightCtrl.classList.add("hidden");
-      marker.classList.add("hidden");
-      document.getElementById("detailImgTitle").textContent = `${hole.name} – Spielbahn-Ansicht`;
-
-      const fallbackSummer = buildHoleCardDataUri(hole, false);
-      loadSmartImage(imgEl, `images/bahn-${padNum}.jpg`, fallbackSummer);
-    }
-  }
-
-  function renderQuickStrip() {
-    const strip = document.getElementById("quickStrip");
-    strip.innerHTML = "";
-    HOLES.forEach((h) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "strip-btn" + (h.num === state.currentHole ? (" active" + (state.mode === "winter" ? " winter" : "")) : "");
-      btn.textContent = h.num;
-      btn.onclick = () => openHole(h.num);
-      strip.appendChild(btn);
-    });
-  }
-
-  function updateWinterMarkerBadge() {
-    const hole = HOLES.find((h) => h.num === state.currentHole);
-    const wData = getWinterEntry(hole.num);
-    document.getElementById("winterMarkerLabel").textContent =
-      wData.distance ? `Wintergrün (${wData.distance} m)` : "Wintergrün";
-  }
-
-  function updateDetailView() {
-    const hole = HOLES.find((h) => h.num === state.currentHole);
-    const wData = getWinterEntry(hole.num);
-    const isWinterMode = state.mode === "winter";
-
-    renderQuickStrip();
-    renderDetailImage();
-
-    document.getElementById("detailTitle").textContent = `${hole.name} · Par ${hole.par}`;
-    const badge = document.getElementById("detailModeBadge");
-    if (isWinterMode) {
-      badge.textContent = "Wintergrün-Modus";
-      badge.style.background = "var(--winter-soft)";
-      badge.style.color = "var(--winter)";
-    } else {
-      badge.textContent = "Reguläre Spielbahn";
-      badge.style.background = "var(--green-soft)";
-      badge.style.color = "var(--green)";
-    }
-
-    const editorBox = document.getElementById("winterEditorBox");
-    if (isWinterMode) {
-      editorBox.classList.remove("hidden");
-      document.getElementById("winterPositionDesc").textContent = "Lage laut Markierung: " + hole.winterDesc;
-      document.getElementById("inputDistanceToGreen").value = wData.distance || "";
-      document.getElementById("inputWinterNote").value = wData.note || "";
-    } else {
-      editorBox.classList.add("hidden");
-    }
-
-    document.getElementById("statPar").textContent = hole.par;
-    document.getElementById("statHcp").textContent = hole.hcp;
-    document.getElementById("statGreen").textContent = hole.greenLength + " m";
-    document.getElementById("teeWhite").textContent = hole.white + " m";
-    document.getElementById("teeYellow").textContent = hole.yellow + " m";
-    document.getElementById("teeRed").textContent = hole.red + " m";
-
-    const list = document.getElementById("detailFeatures");
-    list.innerHTML = "";
-    hole.features.forEach((f) => {
-      const li = document.createElement("li");
-      li.textContent = f;
-      list.appendChild(li);
-    });
-  }
-
-  function exportWinterData() {
-    const blob = new Blob([JSON.stringify(state.winterData, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "golfclub-varus-wintergruens.json";
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function importWinterData(event) {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const parsed = JSON.parse(e.target.result);
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-          throw new Error("Ungültiges Format");
-        }
-        state.winterData = parsed;
-        persistWinterStorage();
-        renderHoleGrid();
-        if (!document.getElementById("detailView").classList.contains("hidden")) {
-          updateDetailView();
-        }
-        alert("Wintergrün-Daten erfolgreich geladen.");
-      } catch (_) {
-        alert("Fehler beim Laden der JSON-Datei.");
-      } finally {
-        event.target.value = "";
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  selectOverviewMap("schema");
-  renderHoleGrid();
+ov("karte");mode("summer");
 </script>
-
 </body>
 </html>
-
