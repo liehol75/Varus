@@ -203,9 +203,9 @@ let tt;function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on"
 function ph(t){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#1b2c40"/><text x="400" y="285" fill="#94a3b8" font-family="Arial" font-size="28" text-anchor="middle">Bild fehlt – bitte hochladen als</text><text x="400" y="330" fill="#38bdf8" font-family="Arial" font-size="26" font-weight="700" text-anchor="middle">${t}</text></svg>`)}
 function setImg(el,src){el.onerror=()=>{el.onerror=null;el.src=ph(src)};el.src=src}
 
-function zoomer(st,ct,bd,onTap,mx,dbl){
+function zoomer(st,ct,bd,onTap,zmax,dbl){
   let s=1,x=0,y=0,pd=0,ps=1,mv=0,lt=0;const P=new Map();
-  const ap=()=>{s=Math.min(mx||5,Math.max(1,s));const mx=st.clientWidth*(s-1)/2,my=st.clientHeight*(s-1)/2;
+  const ap=()=>{s=Math.min(zmax||5,Math.max(1,s));const mx=st.clientWidth*(s-1)/2,my=st.clientHeight*(s-1)/2;
     if(s===1){x=y=0}else{x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y))}
     ct.style.transform=`translate(${x}px,${y}px) scale(${s})`;bd.textContent=Math.round(s*100)+" %"};
   st.addEventListener("wheel",e=>{e.preventDefault();s+=e.deltaY<0?.25:-.25;ap()},{passive:false});
